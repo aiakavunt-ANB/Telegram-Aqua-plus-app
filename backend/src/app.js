@@ -84,11 +84,47 @@ function createApp() {
     })
   );
 
+  /*
+   * Diskda topilmagan rasm BAZADAN beriladi.
+   *
+   * Repodan kelgan boshlang'ich rasmlar diskda turadi va yuqoridagi
+   * express.static ularni beradi. Admin keyinchalik yuklagan rasmlar esa
+   * bazada saqlanadi — chunki bepul hostingda (Render va h.k.) disk
+   * server qayta ishga tushganda tozalanib ketadi.
+   */
+  app.get('/uploads/:name', async (req, res, next) => {
+    const name = String(req.params.name);
+    if (!/^[\w.-]{1,128}$/.test(name)) return res.status(400).end();
+    try {
+      const { Upload } = require('./models');
+      const row = await Upload.findByPk(name);
+      if (!row) return next();
+      res.set({
+        'Content-Type': row.mime || 'image/webp',
+        'Cache-Control': 'public, max-age=2592000, immutable',
+        'Content-Length': String(row.size || row.data.length),
+      });
+      return res.end(row.data);
+    } catch (e) {
+      return next(e);
+    }
+  });
+
   app.get('/', (_req, res) =>
     res.json({ ok: true, name: 'Aqua Plus API', docs: '/api/health', version: '1.0.0' })
   );
 
   app.use('/api', require('./routes/api'));
+
+  /*
+   * Telegram webhook shu yerga ulanadi (index.js uni to'ldiradi).
+   *
+   * MUHIM: joyi aynan shu — notFound dan OLDIN. Agar webhook keyinroq
+   * qo'shilsa, Telegram yuborgan har bir so'rov notFound ga tushib
+   * 404 oladi va bot umuman javob bermaydi.
+   */
+  app.locals.webhook = express.Router();
+  app.use(app.locals.webhook);
 
   app.use(notFound);
   app.use(errorHandler);

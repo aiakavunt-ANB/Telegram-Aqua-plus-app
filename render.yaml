@@ -1,0 +1,70 @@
+# Render uchun tayyor konfiguratsiya (Blueprint).
+#
+# Render'da: New → Blueprint → shu reponi tanlang.
+# Render bu faylni o'qib servisni o'zi yaratadi.
+#
+# sync: false bo'lgan o'zgaruvchilarni Render o'zi so'raydi —
+# ularni qo'lda kiritasiz va ular hech qachon repoga tushmaydi.
+
+services:
+  - type: web
+    name: aqua-plus-api
+    runtime: node
+    plan: free
+    region: frankfurt          # Turkiyaga eng yaqini
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # Baza sxemasi har ishga tushganda tekshiriladi.
+      # Birinchi deploydan keyin buni false qilsangiz ham bo'ladi.
+      - key: SYNC_DB
+        value: 'true'
+
+      - key: CURRENCY
+        value: TL
+
+      # ── Quyidagilarni Render so'raganda kiritasiz ──
+
+      # Neon PostgreSQL manzili
+      - key: DATABASE_URL
+        sync: false
+
+      # @BotFather bergan token
+      - key: BOT_TOKEN
+        sync: false
+
+      - key: BOT_USERNAME
+        sync: false
+
+      # Egasining Telegram ID si
+      - key: ADMIN_IDS
+        sync: false
+
+      # Uzun tasodifiy satr (Render "Generate" tugmasini bosing)
+      - key: JWT_SECRET
+        generateValue: true
+
+      # Vercel'dagi Mini App manzili — CORS uchun.
+      # Masalan: https://aqua-plus.vercel.app
+      - key: PUBLIC_WEBAPP_URL
+        sync: false
+
+      # Shu servisning o'z manzili.
+      # Masalan: https://aqua-plus-api.onrender.com
+      - key: PUBLIC_API_URL
+        sync: false
+
+      # Webhook — Render'da MAJBURIY.
+      # PUBLIC_API_URL bilan bir xil qiymat.
+      - key: BOT_WEBHOOK_DOMAIN
+        sync: false
+
+      # Webhook'ni himoyalaydigan maxfiy satr
+      - key: BOT_WEBHOOK_SECRET
+        generateValue: true

@@ -6,6 +6,8 @@ const router = require('express').Router();
 const multer = require('multer');
 const sharp = require('sharp');
 const { config } = require('../../config/default');
+const { Upload } = require('../../models');
+const cache = require('../../utils/cache');
 const { requireTelegramAuth } = require('../../middlewares/auth.middleware');
 const { requireAdmin } = require('../../middlewares/admin.middleware');
 const { asyncHandler } = require('../../middlewares/error.middleware');
@@ -32,22 +34,25 @@ router.post(
     const files = req.files || [];
     if (!files.length) return res.status(400).json({ ok: false, error: 'Rasm yuborilmadi' });
 
-    await fs.mkdir(config.upload.dir, { recursive: true });
-
     const urls = [];
     for (const f of files) {
       const name = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.webp`;
-      const dest = path.join(config.upload.dir, name);
       // eslint-disable-next-line no-await-in-loop
-      await sharp(f.buffer)
+      const buf = await sharp(f.buffer)
         .rotate()
         .resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 82 })
-        .toFile(dest);
-      // Nisbiy yo'l saqlanadi: domen (tunnel/hosting) o'zgarsa ham rasm ishlayveradi
+        .toBuffer();
+
+      // BAZAGA saqlaymiz — bepul hostingda disk qayta ishga tushganda tozalanadi
+      // eslint-disable-next-line no-await-in-loop
+      await Upload.create({ name, mime: 'image/webp', size: buf.length, data: buf });
+
+      // Nisbiy yo'l saqlanadi: domen (hosting) o'zgarsa ham rasm ishlayveradi
       urls.push(`/uploads/${name}`);
-      logger.info(`Rasm yuklandi: ${name}`);
+      logger.info(`Rasm yuklandi: ${name} (${(buf.length / 1024).toFixed(0)} KB)`);
     }
+    cache.bump();
 
     res.status(201).json({ ok: true, urls });
   })
@@ -62,9 +67,11 @@ router.delete(
     if (!/^[\w.-]+\.(webp|jpg|jpeg|png|avif)$/i.test(name)) {
       return res.status(400).json({ ok: false, error: 'Fayl nomi noto\'g\'ri' });
     }
+    await Upload.destroy({ where: { name } }).catch(() => {});
+    // Repodan kelgan boshlang'ich rasmlar diskda turadi — ularni ham o'chiramiz
     const target = path.join(config.upload.dir, name);
-    if (!target.startsWith(config.upload.dir)) return res.status(400).json({ ok: false, error: 'Yo\'l noto\'g\'ri' });
-    await fs.unlink(target).catch(() => {});
+    if (target.startsWith(config.upload.dir)) await fs.unlink(target).catch(() => {});
+    cache.bump();
     res.json({ ok: true });
   })
 );

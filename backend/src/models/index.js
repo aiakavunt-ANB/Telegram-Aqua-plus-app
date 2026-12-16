@@ -7,6 +7,7 @@ const Product = require('./Product');
 const Service = require('./Service');
 const Order = require('./Order');
 const Setting = require('./Setting');
+const Upload = require('./Upload');
 
 /* ─────────────────────────── Bog'lanishlar ─────────────────────────── */
 
@@ -19,4 +20,4 @@ Service.belongsTo(Category, { foreignKey: 'categoryId' });
 User.hasMany(Order, { foreignKey: 'userId', onDelete: 'SET NULL' });
 Order.belongsTo(User, { foreignKey: 'userId' });
 
-module.exports = { sequelize, Sequelize, User, Category, Product, Service, Order, Setting };
+module.exports = { sequelize, Sequelize, User, Category, Product, Service, Order, Setting, Upload };

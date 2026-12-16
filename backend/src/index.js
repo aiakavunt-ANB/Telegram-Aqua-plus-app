@@ -32,7 +32,7 @@ async function main() {
     if (config.telegram.webhookDomain) {
       // ── Production: webhook ──
       const url = `${config.telegram.webhookDomain}${config.telegram.webhookPath}`;
-      app.use(
+      app.locals.webhook.use(
         bot.webhookCallback(config.telegram.webhookPath, {
           secretToken: config.telegram.webhookSecret || undefined,
         })

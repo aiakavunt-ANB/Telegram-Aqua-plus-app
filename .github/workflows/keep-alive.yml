@@ -1,0 +1,31 @@
+# Render'ning bepul rejasida servis 15 daqiqa tinch tursa "uxlab qoladi".
+# Uyg'onishi 30-60 soniya oladi — mijoz uchun bu juda sekin.
+#
+# Shu ish har 10 daqiqada servisga bitta so'rov yuborib, uni uyg'oq tutadi.
+# Hech narsa to'lanmaydi: ochiq repolarda GitHub Actions bepul.
+#
+# Ishga tushirish: repo → Settings → Secrets and variables → Actions →
+# Variables → New variable → nomi API_URL, qiymati Render manzilingiz
+# (masalan https://aqua-plus-api.onrender.com)
+
+name: Serverni uyg'oq tutish
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:        # qo'lda ham ishga tushirsa bo'ladi
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Servisga so'rov
+        run: |
+          URL="${{ vars.API_URL }}"
+          if [ -z "$URL" ]; then
+            echo "API_URL o'zgaruvchisi kiritilmagan — o'tkazib yuborildi."
+            exit 0
+          fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "$URL/api/health")
+          echo "javob: $code"
+          [ "$code" = "200" ]
