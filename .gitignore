@@ -1,0 +1,59 @@
+# ───────────────────────── Maxfiy ma'lumotlar ─────────────────────────
+# Bu fayllarda bot tokeni, baza paroli va JWT kaliti bor.
+# Repo OCHIQ bo'lgani uchun ular hech qachon yuklanmasligi kerak.
+.env
+.env.*
+!.env.example
+!.env.local.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.json
+credentials.json
+
+# ───────────────────────── Bog'liqliklar ─────────────────────────
+node_modules/
+.pnp
+.pnp.js
+.yarn/
+
+# ───────────────────────── Qurilgan fayllar ─────────────────────────
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# ───────────────────────── Jurnal va vaqtinchalik ─────────────────────────
+*.log
+logs/
+npm-debug.log*
+yarn-error.log*
+.tunnel/
+.cache/
+coverage/
+.nyc_output/
+
+# ───────────────────────── Yuklangan fayllar ─────────────────────────
+# Foydalanuvchi yuklagan rasmlar repoda saqlanmaydi (vaqt o'tib ko'payadi),
+# lekin boshlang'ich mahsulot suratlari kerak — ular ro'yxatdan chiqarilgan.
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/aquaplus-*.webp
+!backend/uploads/filtr-*.webp
+
+# ───────────────────────── Tahrirlagich va OS ─────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test paytida yaratiladigan token fayllari
+auth.json
+*-token.json
+initdata*.txt

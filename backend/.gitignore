@@ -1,0 +1,12 @@
+node_modules/
+.env
+*.log
+.tunnel/
+auth.json
+
+# Yuklangan rasmlar repoda saqlanmaydi, lekin boshlang'ich mahsulot
+# suratlari kerak — ular ro'yxatdan chiqarilgan.
+uploads/*
+!uploads/.gitkeep
+!uploads/aquaplus-*.webp
+!uploads/filtr-*.webp
