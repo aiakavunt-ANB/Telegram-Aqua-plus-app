@@ -71,6 +71,7 @@ export default function HomeClient({ initial }: { initial: Bootstrap | null }) {
   const s = data?.settings || {};
   const tiles = (s['home.tiles'] as HomeTile[] | undefined) || [];
   const telegram = (s['contacts.telegram'] as string) || '';
+  const website = (s['contacts.website'] as string) || '';
 
   /**
    * Banner sarlavhasida *yulduzcha* ichidagi so'z ko'k rangda chiqadi —
@@ -155,6 +156,34 @@ export default function HomeClient({ initial }: { initial: Bootstrap | null }) {
               ))
             : Array.from({ length: 5 }).map((_, i) => <div key={i} className="skeleton h-[92px] rounded-2xl" />)}
         </section>
+
+        {/* ─────────── To'liq ma'lumot: kompaniya sayti ───────────
+            Mijoz ilovani ochishi bilan ko'rinadigan joyda turadi —
+            qatorlardan keyin, aloqadan oldin. Manzil admin paneldan
+            o'zgaradi; bo'sh bo'lsa blok umuman chiqmaydi. */}
+        {website && (
+          <button
+            type="button"
+            onClick={() => openLink(website)}
+            className="flex w-full items-center gap-3 overflow-hidden rounded-[18px] bg-gradient-to-r from-aqua-600 to-aqua-700 p-3.5 text-left text-white shadow-card transition-shadow hover:shadow-float active:scale-[.99]"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
+              <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.9}>
+                <circle cx="12" cy="12" r="9" strokeLinecap="round" />
+                <path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18" strokeLinecap="round" />
+              </svg>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-extrabold leading-tight">{t.websiteFull}</span>
+              <span className="mt-0.5 block text-[12.5px] leading-snug text-aqua-50/85">{t.websiteHint}</span>
+            </span>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20">
+              <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.6}>
+                <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </button>
+        )}
 
         {/* ───────────── Aloqa ───────────── */}
         {telegram && (
