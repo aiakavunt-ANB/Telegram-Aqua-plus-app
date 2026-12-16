@@ -130,6 +130,8 @@ export type Settings = Record<string, unknown> & {
   'contacts.address'?: Localized;
   'contacts.workHours'?: Localized;
   'contacts.instagram'?: string;
+  /** Kompaniya sayti — batafsil ma'lumot uchun */
+  'contacts.website'?: string;
   'about.text'?: Localized;
   'order.regions'?: Localized[];
   'order.timeSlots'?: string[];

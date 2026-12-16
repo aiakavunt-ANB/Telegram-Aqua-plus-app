@@ -252,20 +252,6 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        <BilingualField
-          label="Konsultatsiya bloki — sarlavha"
-          value={val('home.consultTitle', EMPTY_L)}
-          onChange={(v) => set('home.consultTitle', v)}
-          maxLength={80}
-        />
-        <BilingualField
-          label="Konsultatsiya bloki — matn"
-          value={val('home.consultText', EMPTY_L)}
-          onChange={(v) => set('home.consultText', v)}
-          multiline
-          rows={2}
-          maxLength={300}
-        />
       </section>
 
       {/* ───── Xizmatlar sahifasi ───── */}
@@ -282,6 +268,13 @@ export default function AdminSettingsPage() {
         <SectionTitle>📞 {t.contactUs}</SectionTitle>
         <Input label="Telegram" value={val('contacts.telegram', '')} onChange={(e) => set('contacts.telegram', e.target.value)} maxLength={64} hint="@username" />
         <Input label="Instagram" value={val('contacts.instagram', '')} onChange={(e) => set('contacts.instagram', e.target.value)} maxLength={120} hint={t.optional} />
+        <Input
+          label="Sayt"
+          value={val('contacts.website', '')}
+          onChange={(e) => set('contacts.website', e.target.value)}
+          maxLength={200}
+          hint="Konsultatsiya sahifasida 'Batafsil ma'lumot' tugmasi bo'lib chiqadi"
+        />
         <BilingualField label={t.address} value={val('contacts.address', EMPTY_L)} onChange={(v) => set('contacts.address', v)} maxLength={200} />
         <BilingualField label="Ish vaqti" value={val('contacts.workHours', EMPTY_L)} onChange={(v) => set('contacts.workHours', v)} maxLength={120} />
       </section>

@@ -510,6 +510,8 @@ const settings = {
   'contacts.address': L('Başakşehir, İstanbul', 'Başakşehir, İstanbul'),
   'contacts.workHours': L('Dush–Shan: 09:00–19:00, Yak: 10:00–16:00', 'Пн–Сб: 09:00–19:00, Вс: 10:00–16:00'),
   'contacts.instagram': '',
+  // Kompaniya sayti — konsultatsiya sahifasida "Batafsil ma'lumot" bo'lib chiqadi
+  'contacts.website': 'https://aqua-plusvercelapp.vercel.app/',
 
   'about.text': L(
     "*Aqua Plus* — suv tozalash tizimlarini sotish, o'rnatish va ularga texnik xizmat ko'rsatish.",

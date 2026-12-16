@@ -93,6 +93,8 @@ const uz = {
     /* Buyurtma formasi */
     checkoutTitle: 'Buyurtmani rasmiylashtirish',
     consultTitle: 'Bepul konsultatsiya',
+    websiteCta: 'Batafsil ma\'lumot',
+    websiteHint: 'Saytimizda narxlar va xizmatlar haqida to\'liq ma\'lumot',
     yourOrder: 'Buyurtmangiz',
     contactData: "Aloqa ma'lumotlari",
     deliveryData: 'Manzil va vaqt',
@@ -289,6 +291,8 @@ const ru: Dict = {
 
     checkoutTitle: 'Оформление заказа',
     consultTitle: 'Бесплатная консультация',
+    websiteCta: 'Подробная информация',
+    websiteHint: 'Полная информация о ценах и услугах на нашем сайте',
     yourOrder: 'Ваш заказ',
     contactData: 'Контактные данные',
     deliveryData: 'Адрес и время',
