@@ -26,7 +26,7 @@ function buildOrderMessage(orderLike) {
   ];
 
   if (c.region) lines.push(`🏙 *Shahar/viloyat:* ${esc(c.region)}`);
-  if (c.district) lines.push(`📍 *Tuman:* ${esc(c.district)}`);
+  if (c.district) lines.push(`📍 *Mahalla:* ${esc(c.district)}`);
   if (c.address) lines.push(`🏠 *Manzil:* ${esc(c.address)}`);
   if (c.preferredDate || c.preferredTime) {
     lines.push(`🗓 *Qulay vaqt:* ${esc([c.preferredDate, c.preferredTime].filter(Boolean).join(', '))}`);
@@ -44,7 +44,7 @@ function buildOrderMessage(orderLike) {
 
   const tgUser = o.telegramId ? `[${o.telegramId}](tg://user?id=${o.telegramId})` : '—';
   lines.push('', `🆔 Telegram: ${tgUser}`, `🌐 Til: ${o.language === 'ru' ? 'Русский' : "O'zbekcha"}`);
-  lines.push(`🕒 ${new Date(o.createdAt || Date.now()).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent' })}`);
+  lines.push(`🕒 ${new Date(o.createdAt || Date.now()).toLocaleString('ru-RU', { timeZone: 'Europe/Istanbul' })}`);
 
   return lines.join('\n');
 }
@@ -104,20 +104,45 @@ async function notifyCustomerOrderAccepted(orderLike) {
   }
 }
 
-/** Holat o'zgarganda mijozga xabar */
+/*
+ * Har bir holat uchun alohida matn.
+ *
+ * "Holat o'zgardi: Bekor qilindi" degan quruq xabar mijozga hech
+ * narsa aytmaydi. Shuning uchun har bir holatga tushunarli gap
+ * yozilgan: qabul qilindi, rad etildi, bajarilmoqda, bajarildi.
+ */
+const STATUS_MESSAGE = {
+  confirmed: 'orderAccepted',
+  cancelled: 'orderRejected',
+  in_progress: 'orderInProgress',
+  done: 'orderDone',
+};
+
+/**
+ * Holat o'zgarganda mijozga Telegram orqali xabar yuboradi.
+ *
+ * Bu yagona joy: bot ichidagi admin paneli ham, Mini App dagi admin
+ * paneli ham shu funksiyani chaqiradi. Ilgari ikkalasi har xil xabar
+ * yuborardi.
+ */
 async function notifyCustomerStatus(orderLike) {
   const b = getBot();
   const o = plain(orderLike);
-  if (!b || !o.telegramId) return;
+  if (!b || !o.telegramId) return false;
+
   const lang = o.language || 'uz';
+  const key = STATUS_MESSAGE[o.status];
+  const text = key
+    ? t(lang, key, o.orderNumber)
+    : t(lang, 'orderStatusChanged', o.orderNumber, t(lang, `statuses.${o.status}`));
+
   try {
-    await b.telegram.sendMessage(
-      o.telegramId,
-      t(lang, 'orderStatusChanged', o.orderNumber, t(lang, `statuses.${o.status}`)),
-      { parse_mode: 'Markdown' }
-    );
+    await b.telegram.sendMessage(o.telegramId, text, { parse_mode: 'Markdown' });
+    logger.info(`Mijozga holat xabari yuborildi: #${o.orderNumber} → ${o.status}`);
+    return true;
   } catch (e) {
-    logger.debug('Holat xabari yuborilmadi:', e?.message);
+    logger.error(`Holat xabari yuborilmadi (#${o.orderNumber}):`, e?.message);
+    return false;
   }
 }
 

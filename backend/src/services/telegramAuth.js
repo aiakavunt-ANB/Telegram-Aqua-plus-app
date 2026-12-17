@@ -23,8 +23,22 @@ function verifyInitData(initData) {
   const hash = params.get('hash');
   if (!hash) return { ok: false, reason: 'hash yo\'q' };
   params.delete('hash');
-  // signature — Telegram ning yangi Ed25519 imzosi, HMAC hisobiga kirmaydi
-  params.delete('signature');
+  /*
+   * DIQQAT: signature ni O'CHIRMAYMIZ.
+   *
+   * Telegram'da ikki xil tekshiruv bor va ular turlicha:
+   *
+   *   1) Bot o'zi tekshirsa (HMAC-SHA256, bot tokeni bilan) —
+   *      faqat "hash" olib tashlanadi. "signature" qolgan maydonlar
+   *      qatorida qatnashadi.
+   *
+   *   2) Uchinchi tomon tekshirsa (Ed25519) — "hash" ham, "signature"
+   *      ham olib tashlanadi va oldiga "<bot_id>:WebAppData" qo'shiladi.
+   *
+   * Biz birinchi usulni ishlatamiz. Ilgari bu yerda signature
+   * o'chirilardi va shuning uchun haqiqiy Telegram ma'lumoti
+   * "Imzo mos kelmadi" deb rad etilardi.
+   */
 
   const dataCheckString = [...params.entries()]
     .map(([k, v]) => `${k}=${v}`)

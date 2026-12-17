@@ -5,7 +5,6 @@ const { ORDER_STATUSES } = require('../models/Order');
 const { isAdminId } = require('../services/telegramAuth');
 const {
   buildOrderMessage,
-  notifyCustomerOrderAccepted,
   notifyCustomerStatus,
 } = require('../services/notify');
 const { adminMenuKeyboard, adminListKeyboard, adminOrderKeyboard } = require('../utils/keyboards');
@@ -168,8 +167,8 @@ async function setStatus(ctx) {
      * "Qabul qilindi" alohida matn — mijoz uchun eng muhim xabar shu.
      * Xabar yetib bormasa (mijoz botni bloklagan bo'lsa) amal baribir bajariladi.
      */
-    if (status === 'confirmed') await notifyCustomerOrderAccepted(order).catch(() => {});
-    else await notifyCustomerStatus(order).catch(() => {});
+    // notifyCustomerStatus har bir holat uchun to'g'ri matnni o'zi tanlaydi
+    await notifyCustomerStatus(order).catch(() => {});
   }
 
   await ctx.answerCbQuery('✅ ' + t(lang, 'statuses.' + status));

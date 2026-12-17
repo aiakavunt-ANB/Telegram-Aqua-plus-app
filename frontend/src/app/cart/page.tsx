@@ -8,6 +8,7 @@ import { Button, LinkButton, StickyActionBar } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/Feedback';
 import { QuantityStepper, Thumb } from '@/components/ui/Misc';
 import { ConfirmDialog } from '@/components/ui/Modal';
+import { RecentOrders } from '@/components/features/RecentOrders';
 import { useI18n } from '@/hooks/useI18n';
 import { useCart } from '@/hooks/useCart';
 import { useTelegram } from '@/hooks/useTelegram';
@@ -33,6 +34,12 @@ export default function CartPage() {
   }
 
   if (isEmpty) {
+    /*
+     * Savat bo'sh. Lekin mijoz endigina buyurtma bergan bo'lishi
+     * mumkin — o'shanda savat tozalanadi. Faqat "Savat bo'sh" deb
+     * qo'yish chalg'itadi, shuning uchun oxirgi buyurtmalar ham
+     * shu yerda ko'rsatiladi.
+     */
     return (
       <AppShell>
         <EmptyState
@@ -41,6 +48,9 @@ export default function CartPage() {
           text={t.cartEmptyHint}
           action={<LinkButton href="/catalog">{t.goToCatalog}</LinkButton>}
         />
+        <div className="container-app pb-6">
+          <RecentOrders />
+        </div>
       </AppShell>
     );
   }
@@ -126,6 +136,11 @@ export default function CartPage() {
             <span className="text-[15px] font-semibold text-ink-950">{t.total}</span>
             <span className="text-[20px] font-bold tabular text-aqua-800">{priceLabel(total, lang)}</span>
           </div>
+        </div>
+
+        {/* Savatda narsa bo'lsa ham, avvalgi buyurtmalar holati kerak */}
+        <div className="mt-5">
+          <RecentOrders limit={2} />
         </div>
 
         <div className="h-24" />

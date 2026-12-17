@@ -6,7 +6,6 @@ const { priceText, pick, esc } = require('../utils/format');
 const {
   notifyAdminsAboutOrder,
   notifyCustomerOrderReceived,
-  notifyCustomerOrderAccepted,
   notifyCustomerStatus,
 } = require('../services/notify');
 const { isAdminId } = require('../services/telegramAuth');
@@ -159,13 +158,9 @@ async function onOrderStatusButton(ctx) {
         { status, at: new Date().toISOString(), by: Number(ctx.from.id) },
       ],
     });
-    // Admin QABUL QILGANDA mijozga "Buyurtmangiz qabul qilindi" ketadi,
-    // boshqa holatlarda esa oddiy holat xabari.
-    if (status === 'confirmed') {
-      await notifyCustomerOrderAccepted(order).catch(() => {});
-    } else {
-      await notifyCustomerStatus(order).catch(() => {});
-    }
+    // notifyCustomerStatus har bir holat uchun to'g'ri matnni o'zi tanlaydi:
+    // qabul qilindi / rad etildi / bajarilmoqda / bajarildi.
+    await notifyCustomerStatus(order).catch(() => {});
   }
 
   await ctx.answerCbQuery(`✅ ${t('uz', `statuses.${status}`)}`);

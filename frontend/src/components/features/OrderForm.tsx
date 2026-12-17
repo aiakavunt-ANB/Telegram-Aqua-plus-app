@@ -58,6 +58,13 @@ export function OrderForm({
   });
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
+  /*
+   * Buyurtma serverga yetib borgandan keyin tugma "Buyurtma yuborildi"
+   * ga aylanadi va qayta bosilmaydi. Muvaffaqiyat ekraniga o'tishdan
+   * oldin qisqa pauza bor: busiz mijoz tugmaning o'zgarganini
+   * umuman ko'rmaydi, ekran bir zumda almashib ketadi.
+   */
+  const [sent, setSent] = useState(false);
 
   const regions = useMemo(() => {
     const list = (settings['order.regions'] as Localized[] | undefined) || [];
@@ -88,7 +95,7 @@ export function OrderForm({
   };
 
   const submit = async () => {
-    if (submitting) return;
+    if (submitting || sent) return;
     if (!validate()) return;
 
     setSubmitting(true);
@@ -110,8 +117,10 @@ export function OrderForm({
       });
 
       haptic('success');
+      setSent(true);
       if (type === 'product') clear();
-      onSuccess(res.order.orderNumber);
+      // Tugma o'zgarganini mijoz ko'rib ulgursin
+      setTimeout(() => onSuccess(res.order.orderNumber), 900);
     } catch (e) {
       haptic('error');
       if (e instanceof ApiError) {
@@ -275,8 +284,8 @@ export function OrderForm({
         umuman qolmasdi.
       */}
       <StickyActionBar>
-        <Button type="submit" fullWidth size="lg" loading={submitting}>
-          {submitting ? t.submitting : t.submitOrder}
+        <Button type="submit" fullWidth size="lg" loading={submitting} disabled={sent}>
+          {sent ? `✅ ${t.orderSent}` : submitting ? t.submitting : t.submitOrder}
         </Button>
       </StickyActionBar>
       <div className="h-20" />

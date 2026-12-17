@@ -63,6 +63,17 @@ const texts = {
     orderAccepted: (n) =>
       `✅ Buyurtmangiz qabul qilindi!\n\nBuyurtma raqami: *#${n}*\n\n` +
       `Operatorimiz tez orada siz bilan bog'lanadi. Rahmat! 💙`,
+    // Admin RAD ETGANDA — holat nomi emas, aniq gap kerak
+    orderRejected: (n) =>
+      `❌ Buyurtmangiz rad etildi.\n\nBuyurtma raqami: *#${n}*\n\n` +
+      `Savollaringiz bo'lsa biz bilan bog'laning.`,
+    // Ish boshlanganda
+    orderInProgress: (n) =>
+      `🚚 Buyurtmangiz bajarilmoqda.\n\nBuyurtma raqami: *#${n}*`,
+    // Tugaganda
+    orderDone: (n) =>
+      `🏁 Buyurtmangiz bajarildi!\n\nBuyurtma raqami: *#${n}*\n\n` +
+      `Xizmatimizdan foydalanganingiz uchun rahmat! 💙`,
   },
 
   ru: {
@@ -124,6 +135,14 @@ const texts = {
     orderAccepted: (n) =>
       `✅ Ваш заказ принят!\n\nНомер заказа: *#${n}*\n\n` +
       `Наш оператор свяжется с вами в ближайшее время. Спасибо! 💙`,
+    orderRejected: (n) =>
+      `❌ Ваш заказ отклонён.\n\nНомер заказа: *#${n}*\n\n` +
+      `Если у вас есть вопросы, свяжитесь с нами.`,
+    orderInProgress: (n) =>
+      `🚚 Ваш заказ выполняется.\n\nНомер заказа: *#${n}*`,
+    orderDone: (n) =>
+      `🏁 Ваш заказ выполнен!\n\nНомер заказа: *#${n}*\n\n` +
+      `Спасибо, что воспользовались нашими услугами! 💙`,
   },
 };
 
