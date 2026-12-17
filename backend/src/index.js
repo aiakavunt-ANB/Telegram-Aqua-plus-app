@@ -29,6 +29,31 @@ async function main() {
       ])
       .catch((e) => logger.warn('setMyCommands:', e.message));
 
+    /*
+     * Adminlar uchun qo'shimcha /admin buyrug'i.
+     *
+     * Telegram buyruqlar ro'yxatini chat bo'yicha ajrata oladi, shuning
+     * uchun /admin faqat egasining chatida ko'rinadi. Oddiy foydalanuvchi
+     * uni ro'yxatda umuman ko'rmaydi — ko'rib qolsa ham, bosganda
+     * kontroller Telegram ID bo'yicha rad etadi.
+     */
+    for (const adminId of config.telegram.adminIds) {
+      // eslint-disable-next-line no-await-in-loop
+      await bot.telegram
+        .setMyCommands(
+          [
+            { command: 'start', description: 'Boshlash / Начать' },
+            { command: 'menu', description: 'Menyu / Меню' },
+            { command: 'admin', description: 'Admin panel / Админ-панель' },
+            { command: 'orders', description: 'Buyurtmalarim / Мои заказы' },
+            { command: 'lang', description: 'Tilni almashtirish / Сменить язык' },
+            { command: 'help', description: 'Yordam / Помощь' },
+          ],
+          { scope: { type: 'chat', chat_id: adminId } }
+        )
+        .catch((e) => logger.debug('admin setMyCommands:', e.message));
+    }
+
     if (config.telegram.webhookDomain) {
       // ── Production: webhook ──
       const url = `${config.telegram.webhookDomain}${config.telegram.webhookPath}`;

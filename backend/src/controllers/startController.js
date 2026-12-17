@@ -3,6 +3,7 @@ const { Setting } = require('../models');
 const { t } = require('../utils/i18n');
 const { languageKeyboard, mainKeyboard, phoneKeyboard, openAppInline, isHttps } = require('../utils/keyboards');
 const { config } = require('../config/default');
+const { isAdminId } = require('../services/telegramAuth');
 const { pick } = require('../utils/format');
 const logger = require('../utils/logger');
 
@@ -18,7 +19,10 @@ async function onStart(ctx) {
 
 async function sendWelcome(ctx, lang) {
   const name = ctx.from?.first_name || '';
-  await ctx.reply(t(lang, 'welcome', name), { parse_mode: 'Markdown', ...mainKeyboard(lang) });
+  await ctx.reply(t(lang, 'welcome', name), {
+    parse_mode: 'Markdown',
+    ...mainKeyboard(lang, isAdminId(ctx.from?.id)),
+  });
 
   if (!isHttps(config.miniAppUrl)) {
     await ctx.reply(

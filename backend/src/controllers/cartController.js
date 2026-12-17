@@ -11,6 +11,7 @@ const {
 } = require('../services/notify');
 const { isAdminId } = require('../services/telegramAuth');
 const { openAppInline } = require('../utils/keyboards');
+const { Markup } = require('telegraf');
 const { createOrder } = require('../services/orderService');
 const logger = require('../utils/logger');
 
@@ -42,7 +43,16 @@ async function onWebAppData(ctx) {
   }
 }
 
-/** "Buyurtmalarim" */
+/* Holatni bir qarashda ko'rsatadigan belgilar */
+const STATUS_ICON = {
+  new: '🆕',
+  confirmed: '✅',
+  in_progress: '🚚',
+  done: '🏁',
+  cancelled: '❌',
+};
+
+/** "Buyurtmalarim" — mijoz o'z buyurtmalari holatini kuzatadi */
 async function onMyOrders(ctx) {
   const lang = ctx.state.user.language || 'uz';
   const rows = await Order.findAll({
@@ -62,7 +72,7 @@ async function onMyOrders(ctx) {
       (i) => `   • ${esc(pick(i.title, lang))}${i.quantity > 1 ? ` ×${i.quantity}` : ''}`
     );
     return [
-      `*#${o.orderNumber}* — ${t(lang, `statuses.${o.status}`)}`,
+      `${STATUS_ICON[o.status] || ''} *#${o.orderNumber}* — ${t(lang, `statuses.${o.status}`)}`,
       ...items,
       o.totalPrice > 0 ? `   💰 ${priceText(o.totalPrice, lang)}` : '',
       `   🕒 ${new Date(o.createdAt).toLocaleDateString('ru-RU')}`,
@@ -71,10 +81,55 @@ async function onMyOrders(ctx) {
       .join('\n');
   });
 
+  /*
+   * Yangilash tugmasi — mijoz holat o'zgarganini o'zi tekshira oladi.
+   * Admin holatni o'zgartirganda xabar ham boradi, lekin mijoz
+   * xohlagan payt qaytadan ko'rishi mumkin.
+   */
   await ctx.reply(`${t(lang, 'ordersTitle')}\n\n${blocks.join('\n\n')}`, {
     parse_mode: 'Markdown',
-    ...openAppInline(lang),
+    ...Markup.inlineKeyboard([[Markup.button.callback(t(lang, 'admRefresh'), 'my:refresh')]]),
   });
+}
+
+/** "Yangilash" tugmasi — ro'yxatni o'sha xabarning o'zida yangilaydi */
+async function onMyOrdersRefresh(ctx) {
+  const lang = ctx.state.user.language || 'uz';
+  const rows = await Order.findAll({
+    where: { telegramId: ctx.from.id },
+    order: [['createdAt', 'DESC']],
+    limit: 10,
+  });
+
+  if (!rows.length) {
+    await ctx.answerCbQuery(t(lang, 'noOrders'));
+    return;
+  }
+
+  const blocks = rows.map((row) => {
+    const o = row.toJSON();
+    const items = (o.items || []).map(
+      (i) => `   • ${esc(pick(i.title, lang))}${i.quantity > 1 ? ` ×${i.quantity}` : ''}`
+    );
+    return [
+      `${STATUS_ICON[o.status] || ''} *#${o.orderNumber}* — ${t(lang, `statuses.${o.status}`)}`,
+      ...items,
+      o.totalPrice > 0 ? `   💰 ${priceText(o.totalPrice, lang)}` : '',
+      `   🕒 ${new Date(o.createdAt).toLocaleDateString('ru-RU')}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+  });
+
+  try {
+    await ctx.editMessageText(`${t(lang, 'ordersTitle')}\n\n${blocks.join('\n\n')}`, {
+      parse_mode: 'Markdown',
+      ...Markup.inlineKeyboard([[Markup.button.callback(t(lang, 'admRefresh'), 'my:refresh')]]),
+    });
+  } catch (e) {
+    if (!/not modified/i.test(e?.message || '')) logger.debug('my:refresh:', e?.message);
+  }
+  await ctx.answerCbQuery().catch(() => {});
 }
 
 /** Admin inline tugmasi: ord:<status>:<orderId> */
@@ -125,4 +180,4 @@ async function onOrderStatusButton(ctx) {
   }
 }
 
-module.exports = { onWebAppData, onMyOrders, onOrderStatusButton };
+module.exports = { onWebAppData, onMyOrders, onMyOrdersRefresh, onOrderStatusButton };
