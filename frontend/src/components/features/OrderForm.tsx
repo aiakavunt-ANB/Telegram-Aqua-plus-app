@@ -9,7 +9,7 @@ import { useAppStore } from '@/store/appStore';
 import { useToast } from '@/components/ui/Toast';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { Button, StickyActionBar } from '@/components/ui/Button';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, getInitData } from '@/lib/api';
 import { tr } from '@/lib/i18n';
 import { dateInputValue, formatPhone, isValidPhone, priceLabel, PHONE_CC, phonePlaceholder } from '@/lib/utils';
 import type { Lang, Localized, OrderType } from '@/lib/types';
@@ -116,7 +116,9 @@ export function OrderForm({
       haptic('error');
       if (e instanceof ApiError) {
         if (e.status === 401) {
-          showAlert(t.authFailed);
+          // initData yo'q — demak ilova Telegramdan tashqarida ochilgan.
+          // Bunda "autentifikatsiya" degan so'z hech narsa tushuntirmaydi.
+          showAlert(getInitData() ? t.authFailed : t.orderNeedsTelegram);
         } else if (e.issues?.length) {
           toast.error(e.issues.map((i) => i.message).join('. '));
         } else {

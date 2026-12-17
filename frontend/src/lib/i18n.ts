@@ -207,6 +207,7 @@ const uz = {
     /* Telegram */
     openInTelegram: 'Telegramda oching',
     openInTelegramHint: 'Bu ilova Telegram Mini App sifatida ishlaydi.',
+    orderNeedsTelegram: "Buyurtma berish uchun ilovani Telegram orqali oching",
   authFailed: 'Autentifikatsiya muvaffaqiyatsiz',
 };
 
@@ -401,6 +402,7 @@ const ru: Dict = {
 
     openInTelegram: 'Откройте в Telegram',
     openInTelegramHint: 'Это приложение работает как Telegram Mini App.',
+    orderNeedsTelegram: 'Чтобы оформить заказ, откройте приложение через Telegram',
   authFailed: 'Ошибка аутентификации',
 };
 

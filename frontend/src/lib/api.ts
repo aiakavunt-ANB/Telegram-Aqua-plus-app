@@ -81,13 +81,15 @@ type RequestOptions = {
   formData?: FormData;
   /** Kutish chegarasi (ms). 0 — chegarasiz. */
   timeoutMs?: number;
+  /** Ichki: 401 dan keyingi takroriy urinish (cheksiz aylanishning oldini oladi) */
+  retried?: boolean;
 };
 
 /** Sekin tarmoqda so'rov abadiy osilib qolmasligi uchun chegara */
 const DEFAULT_TIMEOUT_MS = 25_000;
 
 async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, auth = false, signal, formData, timeoutMs = DEFAULT_TIMEOUT_MS } = opts;
+  const { method = 'GET', body, auth = false, signal, formData, timeoutMs = DEFAULT_TIMEOUT_MS, retried = false } = opts;
 
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['content-type'] = 'application/json';
@@ -133,6 +135,33 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     } catch {
       data = { error: text.slice(0, 200) };
     }
+  }
+
+  /*
+   * Saqlangan JWT rad etildi, lekin Telegram initData qo'limizda.
+   *
+   * Bu odatda server kaliti (JWT_SECRET) almashganda bo'ladi — masalan
+   * ilova yangi hostingga ko'chganda. Eski token brauzerda qolib ketadi
+   * va har bir so'rovda 401 beradi. Foydalanuvchi buning sababini bilmaydi,
+   * shunchaki "Autentifikatsiya muvaffaqiyatsiz" degan xabarni ko'radi.
+   *
+   * Shuning uchun: eski tokenni tashlaymiz, initData bilan qaytadan
+   * kiramiz va so'rovni BIR MARTA takrorlaymiz. Foydalanuvchi hech narsa
+   * sezmaydi.
+   */
+  if (res.status === 401 && auth && !retried && initDataRaw && getToken()) {
+    setToken(null);
+    try {
+      const fresh = await request<{ token: string }>('/api/auth/telegram', {
+        method: 'POST',
+        body: { initData: initDataRaw },
+        timeoutMs,
+      });
+      if (fresh?.token) setToken(fresh.token);
+    } catch {
+      /* qaytadan kirish ham yiqildi — pastdagi asl xato qaytadi */
+    }
+    return request<T>(path, { ...opts, retried: true });
   }
 
   if (!res.ok) {
