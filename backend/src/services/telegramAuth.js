@@ -48,7 +48,16 @@ function verifyInitData(initData) {
      * Bu tekshiruv hech qanday maxfiy ma'lumotni oshkor qilmaydi.
      */
     const variant = findMatchingVariant(initData, hash, secretKey);
-    return { ok: false, reason: variant ? `Imzo mos kelmadi (${variant})` : 'Imzo mos kelmadi' };
+    if (variant) return { ok: false, reason: `Imzo mos kelmadi (${variant})` };
+
+    /*
+     * Hech bir usul mos kelmadi. Oxirgi ehtimol — ma'lumot yo'lda
+     * kesilib qolgan yoki boshqa botdan kelgan. Maydonlar soni va
+     * uzunligi buni ajratishga yordam beradi. Maydon NOMLARI oshkor
+     * qilinmaydi — faqat sanoq.
+     */
+    const fieldCount = [...params.keys()].length + 1; // hash ham hisobga olinadi
+    return { ok: false, reason: `Imzo mos kelmadi (${fieldCount} maydon, ${initData.length} belgi)` };
   }
 
   const authDate = Number(params.get('auth_date') || 0);
