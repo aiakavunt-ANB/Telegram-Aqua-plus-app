@@ -116,9 +116,17 @@ export function OrderForm({
       haptic('error');
       if (e instanceof ApiError) {
         if (e.status === 401) {
-          // initData yo'q — demak ilova Telegramdan tashqarida ochilgan.
-          // Bunda "autentifikatsiya" degan so'z hech narsa tushuntirmaydi.
-          showAlert(getInitData() ? t.authFailed : t.orderNeedsTelegram);
+          /*
+           * 401 ning ikki xil sababi bor va ular mijoz uchun butunlay boshqa:
+           *
+           * 1) initData umuman yo'q — ilova Telegramdan tashqarida ochilgan.
+           *    Bunda "autentifikatsiya" so'zi hech narsa tushuntirmaydi.
+           * 2) initData bor, lekin server rad etdi — imzo mos kelmadi,
+           *    muddati tugadi va h.k. Serverning aytgan sababini
+           *    yashirmaymiz: busiz nosozlikni topib bo'lmaydi.
+           */
+          if (!getInitData()) showAlert(t.orderNeedsTelegram);
+          else showAlert(e.message ? `${t.authFailed}: ${e.message}` : t.authFailed);
         } else if (e.issues?.length) {
           toast.error(e.issues.map((i) => i.message).join('. '));
         } else {
