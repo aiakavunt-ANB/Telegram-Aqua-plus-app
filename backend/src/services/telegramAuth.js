@@ -37,7 +37,18 @@ function verifyInitData(initData) {
   const a = Buffer.from(computed, 'hex');
   const b = Buffer.from(hash, 'hex');
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-    return { ok: false, reason: 'Imzo mos kelmadi' };
+    /*
+     * Imzo mos kelmadi. Sabab ikki xil bo'lishi mumkin:
+     *   - token boshqa (boshqa botdan kelgan),
+     *   - yoki biz data_check_string ni noto'g'ri yig'yapmiz.
+     *
+     * Ikkinchisini ajratish uchun bir nechta muqobil yig'ish usulini
+     * sinab ko'ramiz. Biri mos kelsa — xato bizda va qaysi joyda ekani
+     * darrov ma'lum bo'ladi. Hech biri mos kelmasa — token boshqa.
+     * Bu tekshiruv hech qanday maxfiy ma'lumotni oshkor qilmaydi.
+     */
+    const variant = findMatchingVariant(initData, hash, secretKey);
+    return { ok: false, reason: variant ? `Imzo mos kelmadi (${variant})` : 'Imzo mos kelmadi' };
   }
 
   const authDate = Number(params.get('auth_date') || 0);
@@ -61,6 +72,58 @@ function verifyInitData(initData) {
     queryId: params.get('query_id') || undefined,
     startParam: params.get('start_param') || undefined,
   };
+}
+
+/**
+ * Imzo mos kelmaganda: muqobil yig'ish usullarini sinab ko'radi.
+ * Faqat tashxis uchun — natija foydalanuvchini ichkariga kiritmaydi.
+ */
+function findMatchingVariant(initData, hash, secretKey) {
+  const hmac = (str) => crypto.createHmac('sha256', secretKey).update(str).digest('hex');
+  const same = (computed) => {
+    const x = Buffer.from(computed, 'hex');
+    const y = Buffer.from(hash, 'hex');
+    return x.length === y.length && crypto.timingSafeEqual(x, y);
+  };
+
+  // Xom (dekodlanmagan) qiymatlar — URLSearchParams qiymatni dekodlaydi
+  const rawPairs = String(initData)
+    .split('&')
+    .map((part) => {
+      const i = part.indexOf('=');
+      return i < 0 ? [part, ''] : [part.slice(0, i), part.slice(i + 1)];
+    })
+    .filter(([k]) => k !== 'hash');
+
+  const decoded = rawPairs.map(([k, v]) => [k, decodeURIComponent(v.replace(/\+/g, '%20'))]);
+  const plusKept = rawPairs.map(([k, v]) => [k, decodeURIComponent(v)]);
+
+  const build = (pairs, { keepSignature, byKey }) => {
+    const list = pairs.filter(([k]) => keepSignature || k !== 'signature');
+    const items = list.map(([k, v]) => `${k}=${v}`);
+    if (byKey) {
+      list.sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : 0));
+      return list.map(([k, v]) => `${k}=${v}`).join('\n');
+    }
+    return items.sort().join('\n');
+  };
+
+  const variants = [
+    ['signature saqlangan', build(decoded, { keepSignature: true, byKey: false })],
+    ['kalit bo\'yicha saralash', build(decoded, { keepSignature: false, byKey: true })],
+    ['xom qiymatlar', build(rawPairs, { keepSignature: false, byKey: false })],
+    ['xom + signature', build(rawPairs, { keepSignature: true, byKey: false })],
+    ['plus belgisi saqlangan', build(plusKept, { keepSignature: false, byKey: false })],
+  ];
+
+  for (const [name, str] of variants) {
+    try {
+      if (same(hmac(str))) return name;
+    } catch {
+      /* e'tiborsiz */
+    }
+  }
+  return null;
 }
 
 const isAdminId = (telegramId) => config.telegram.adminIds.includes(Number(telegramId));
